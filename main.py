@@ -25,7 +25,21 @@ LINE = (
 )
 
 
+def _validate(line: str) -> None:
+    """Reject control / non-printable characters before shipping the line.
+
+    The entry is a single printable line; any byte below 0x20 or DEL
+    would be invisible junk in the scorer's input, so refuse it early.
+    """
+    bad = [ch for ch in line if ord(ch) < 0x20 or ord(ch) == 0x7F]
+    if bad:
+        raise ValueError(
+            f"entry line must not contain control characters, got {bad!r}"
+        )
+
+
 def main() -> None:
+    _validate(LINE)
     # The gate refuses anything outside 1..280 characters, so never ship
     # a line that cannot pass it.
     if not 1 <= len(LINE) <= 280:
